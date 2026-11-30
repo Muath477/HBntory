@@ -1,0 +1,11 @@
+.env
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+AGENTS.md
+CLAUDE.md
+.claude/
+.cursorrules
+.windsurfrules
+.github/copilot-instructions.md

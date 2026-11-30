@@ -1,0 +1,74 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: hbntory
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: hbntory
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U hbntory -d hbntory"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: ./api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://hbntory:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/hbntory
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      SERVICE_API_KEY: ${SERVICE_API_KEY:?Set SERVICE_API_KEY in .env}
+      PRODUCT_API_URL: http://external-products-api:5000
+    ports:
+      - "127.0.0.1:5000:5000"
+
+  backoffice-web:
+    image: nginx:alpine
+    volumes:
+      - ./backoffice:/usr/share/nginx/html:ro
+    ports:
+      - "127.0.0.1:8081:80"
+
+  external-products-api:
+    build: ./hbntory-products-api-main
+    ports:
+      - "127.0.0.1:5001:5000"
+
+  product-mcp:
+    build: ./product_mcp_server
+    depends_on:
+      - external-products-api
+    environment:
+      PRODUCT_API_URL: http://external-products-api:5000
+      MCP_HOST: 0.0.0.0
+
+  ai-service:
+    build: ./ai_service
+    depends_on:
+      - product-mcp
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      MCP_SERVER_URL: http://product-mcp:8002/mcp
+      API_URL: http://api:5000
+      SERVICE_API_KEY: ${SERVICE_API_KEY:?Set SERVICE_API_KEY in .env}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+    ports:
+      - "127.0.0.1:8100:8100"
+
+  client-web:
+    build: ./client_web
+    depends_on:
+      - ai-service
+    ports:
+      - "127.0.0.1:8080:80"
+
+volumes:
+  pgdata:
