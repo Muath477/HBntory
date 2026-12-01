@@ -1,25 +1,26 @@
 services:
-  db:
-    image: postgres:17-alpine
+  mysql:
+    image: mysql:8
     environment:
-      POSTGRES_USER: hbntory
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: hbntory
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: hbntory
+      MYSQL_USER: hbntory
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - mysqldata:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h localhost -U hbntory -d hbntory"]
-      interval: 2s
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 3s
       timeout: 3s
-      retries: 30
+      retries: 40
 
   api:
     build: ./api
     depends_on:
-      db:
+      mysql:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://hbntory:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/hbntory
+      DATABASE_URL: mysql+pymysql://hbntory:${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}@mysql:3306/hbntory
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
       SERVICE_API_KEY: ${SERVICE_API_KEY:?Set SERVICE_API_KEY in .env}
@@ -51,8 +52,7 @@ services:
     build: ./ai_service
     depends_on:
       - product-mcp
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      - api
     environment:
       MCP_SERVER_URL: http://product-mcp:8002/mcp
       API_URL: http://api:5000
@@ -64,11 +64,11 @@ services:
       - "127.0.0.1:8100:8100"
 
   client-web:
-    build: ./client_web
-    depends_on:
-      - ai-service
+    image: nginx:alpine
+    volumes:
+      - ./client_web:/usr/share/nginx/html:ro
     ports:
       - "127.0.0.1:8080:80"
 
 volumes:
-  pgdata:
+  mysqldata:
