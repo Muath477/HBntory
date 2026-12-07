@@ -1,39 +1,50 @@
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
+from flask import Blueprint, abort, jsonify, request
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
 
 from app.database import open_database_session
 from app.deps import get_logged_in_user, require_admin_user
 from app.models import Branch
 
-router = APIRouter()
-
-
-class NewBranch(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
-
-    name: str = Field(min_length=1, max_length=50)
-    address: str = Field(min_length=1, max_length=255)
+blueprint = Blueprint("branches", __name__)
 
 
 def describe_branch(branch):
     return {"id": branch.id, "name": branch.name, "address": branch.address}
 
 
-@router.get("/api/branches", dependencies=[Depends(get_logged_in_user)])
-def list_branches(session: Session = Depends(open_database_session)):
-    branches = session.scalars(select(Branch).order_by(Branch.name))
-    return [describe_branch(branch) for branch in branches]
+def read_new_branch_fields():
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        abort(400, "Send the branch as JSON with a name and an address.")
+    name = body.get("name")
+    address = body.get("address")
+    if not isinstance(name, str) or not isinstance(address, str):
+        abort(400, "The branch needs a name and an address.")
+    name = name.strip()
+    address = address.strip()
+    if not 1 <= len(name) <= 50 or not 1 <= len(address) <= 255:
+        abort(400, "The name must be 1 to 50 letters and the address 1 to 255.")
+    return name, address
 
 
-@router.post("/api/branches", status_code=201, dependencies=[Depends(require_admin_user)])
-def create_branch(new_branch: NewBranch, session: Session = Depends(open_database_session)):
-    branch = Branch(name=new_branch.name, address=new_branch.address)
-    session.add(branch)
-    try:
-        session.commit()
-    except IntegrityError:
-        raise HTTPException(status_code=400, detail="A branch with this name already exists.")
-    return describe_branch(branch)
+@blueprint.get("/api/branches")
+def list_branches():
+    with open_database_session() as session:
+        get_logged_in_user(session)
+        branches = session.scalars(select(Branch).order_by(Branch.name))
+        return jsonify([describe_branch(branch) for branch in branches])
+
+
+@blueprint.post("/api/branches")
+def create_branch():
+    with open_database_session() as session:
+        require_admin_user(session)
+        name, address = read_new_branch_fields()
+        branch = Branch(name=name, address=address)
+        session.add(branch)
+        try:
+            session.commit()
+        except IntegrityError:
+            abort(400, "A branch with this name already exists.")
+        return jsonify(describe_branch(branch)), 201
