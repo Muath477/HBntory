@@ -4,46 +4,92 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HBntory - Users and branches</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header class="top-bar">
+    <div class="top-bar-start">
+      <span class="product-name">HBntory</span>
+      <span class="top-bar-divider"></span>
+      <span class="top-bar-note">Backoffice</span>
+    </div>
+    <div class="top-bar-end">
+      <span class="top-bar-note">Signed in as <strong>admin</strong></span>
+      <button id="logout-button" class="quiet-button" type="button">Log out</button>
+    </div>
+  </header>
+
   <main>
-    <h1>Users and branches</h1>
-    <button id="logout-button" type="button">Log out</button>
-    <p id="message" role="alert"></p>
+    <div>
+      <h1>Users and branches</h1>
+      <div class="title-rule"></div>
+      <p class="page-intro">Branch employees are listed here. Each one belongs to exactly one branch and can only
+        change the stock of that branch. The admin account is not listed and cannot be deleted.</p>
+    </div>
 
-    <h2>Users</h2>
-    <p id="no-users" hidden>There are no users yet. Add the first one below.</p>
-    <table>
-      <thead><tr><th>Username</th><th>Branch</th><th>Actions</th></tr></thead>
-      <tbody id="users-rows"></tbody>
-    </table>
+    <p id="message" class="message" role="alert"></p>
 
-    <form id="edit-user-form" hidden>
-      <h2>Edit user</h2>
-      <label>Username <input name="username" maxlength="50" required></label>
-      <label>Branch <select name="branch_id" required></select></label>
-      <label>New password (leave empty to keep it)
-        <input name="password" type="password" maxlength="72"></label>
-      <button type="submit">Save changes</button>
+    <section class="stack">
+      <h2>Employees</h2>
+
+      <div id="no-users" class="empty-block" hidden>
+        <p class="empty-title">No employees yet</p>
+        <p class="empty-next">Only the admin account exists. Add the first employee below and pick the branch whose
+          stock they will handle.</p>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Username</th>
+              <th scope="col">Branch</th>
+              <th scope="col" class="cell-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <form id="edit-user-form" class="panel edit-panel" hidden>
+      <h2>Edit employee</h2>
+      <div class="field-row">
+        <label>Username <input name="username" maxlength="50" required></label>
+        <label>Branch <select name="branch_id" required></select></label>
+        <label>New password
+          <input name="password" type="password" maxlength="72">
+          <span class="field-note">Leave empty to keep the current one. 8 to 72 bytes.</span>
+        </label>
+      </div>
+      <button type="submit" class="main-button">Save changes</button>
     </form>
 
-    <form id="new-user-form">
-      <h2>Add user</h2>
-      <label>Username <input name="username" maxlength="50" required></label>
-      <label>Password
-        <input name="password" type="password" maxlength="72" required></label>
-      <label>Branch <select name="branch_id" required></select></label>
-      <button type="submit">Add user</button>
-    </form>
+    <div class="panel-row">
+      <form id="new-user-form" class="panel panel-wide">
+        <h2>Add an employee</h2>
+        <p class="panel-note">The username is used once and cannot be reused, even after the employee leaves.</p>
+        <div class="field-row">
+          <label>Username <input name="username" maxlength="50" required></label>
+          <label>Password <input name="password" type="password" maxlength="72" required></label>
+          <label>Branch <select name="branch_id" required></select></label>
+        </div>
+        <button type="submit" class="main-button">Add employee</button>
+      </form>
 
-    <form id="new-branch-form">
-      <h2>Add branch</h2>
-      <label>Name <input name="name" maxlength="50" required></label>
-      <label>Address <input name="address" maxlength="255" required></label>
-      <button type="submit">Add branch</button>
-    </form>
+      <form id="new-branch-form" class="panel panel-sunk">
+        <h2>Add a branch</h2>
+        <p class="panel-note">A branch cannot be renamed or removed later, so check the spelling.</p>
+        <label>Name <input name="name" maxlength="50" placeholder="Marseille" required></label>
+        <label>Address <input name="address" maxlength="255" placeholder="12 rue Paradis" required></label>
+        <button type="submit" class="quiet-button main-button">Add branch</button>
+      </form>
+    </div>
   </main>
+
   <script src="api.js"></script>
   <script src="users.js"></script>
 </body>
