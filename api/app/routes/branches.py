@@ -23,8 +23,10 @@ def read_new_branch_fields():
         abort(400, "The branch needs a name and an address.")
     name = name.strip()
     address = address.strip()
-    if not 1 <= len(name) <= 50 or not 1 <= len(address) <= 255:
-        abort(400, "The name must be 1 to 50 letters and the address 1 to 255.")
+    if len(name) < 1 or len(name) > 50:
+        abort(400, "The branch name must be 1 to 50 letters.")
+    if len(address) < 1 or len(address) > 255:
+        abort(400, "The branch address must be 1 to 255 letters.")
     return name, address
 
 
