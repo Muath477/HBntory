@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HBntory - Users and branches</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Users and branches</h1>
+    <button id="logout-button" type="button">Log out</button>
+    <p id="message" role="alert"></p>
+
+    <h2>Users</h2>
+    <p id="no-users" hidden>There are no users yet. Add the first one below.</p>
+    <table>
+      <thead><tr><th>Username</th><th>Branch</th><th>Actions</th></tr></thead>
+      <tbody id="users-rows"></tbody>
+    </table>
+
+    <form id="edit-user-form" hidden>
+      <h2>Edit user</h2>
+      <label>Username <input name="username" maxlength="50" required></label>
+      <label>Branch <select name="branch_id" required></select></label>
+      <label>New password (leave empty to keep it)
+        <input name="password" type="password" maxlength="72"></label>
+      <button type="submit">Save changes</button>
+    </form>
+
+    <form id="new-user-form">
+      <h2>Add user</h2>
+      <label>Username <input name="username" maxlength="50" required></label>
+      <label>Password
+        <input name="password" type="password" maxlength="72" required></label>
+      <label>Branch <select name="branch_id" required></select></label>
+      <button type="submit">Add user</button>
+    </form>
+
+    <form id="new-branch-form">
+      <h2>Add branch</h2>
+      <label>Name <input name="name" maxlength="50" required></label>
+      <label>Address <input name="address" maxlength="255" required></label>
+      <button type="submit">Add branch</button>
+    </form>
+  </main>
+  <script src="api.js"></script>
+  <script src="users.js"></script>
+</body>
+</html>
