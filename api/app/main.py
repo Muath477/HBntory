@@ -1,18 +1,12 @@
 from flask import Flask, jsonify, request
 from werkzeug.exceptions import HTTPException
 
-from app.init_db import create_tables, insert_starter_data
 from app.product_client import CatalogUnavailable
 from app.routes import auth, branches, internal_stock, products, stock, users
 
 BACKOFFICE_ORIGINS = ["http://localhost:8081", "http://127.0.0.1:8081"]
 ERROR_CODE_FOR_STATUS = {400: "bad_request", 401: "unauthorized", 403: "forbidden",
                          404: "not_found", 503: "catalog_unavailable"}
-
-
-def prepare_database_on_startup():
-    create_tables()
-    insert_starter_data()
 
 
 def build_error_response(status_code, message):
@@ -45,7 +39,6 @@ def create_api_app():
     api_app.after_request(allow_backoffice_origin)
     for route_file in [auth, users, branches, products, stock, internal_stock]:
         api_app.register_blueprint(route_file.blueprint)
-    prepare_database_on_startup()
     return api_app
 
 
