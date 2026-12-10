@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HBntory - Ask about products and stock</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="service-bar">
+    <span class="service-name">HBntory</span>
+    <span class="service-note">Products and stock, in plain language</span>
+  </header>
+
+  <main>
+    <div>
+      <h1>Ask about a product or a branch</h1>
+      <div class="title-rule"></div>
+      <p class="page-intro">No account needed. Every question is answered from the live supplier catalog and the
+        branch stock, one question at a time.</p>
+    </div>
+
+    <div class="ask-row">
+      <form id="question-form">
+        <label for="question">Your question</label>
+        <textarea id="question" rows="4" maxlength="500" dir="auto"
+          placeholder="Which branch has HB-KBD-4101 in stock?"></textarea>
+        <div class="ask-line">
+          <button id="ask-button" type="submit">Ask</button>
+          <span id="characters-left">500 characters left</span>
+        </div>
+      </form>
+
+      <aside class="samples">
+        <h2>Try one of these</h2>
+        <div id="sample-list" class="sample-list"></div>
+      </aside>
+    </div>
+
+    <section class="answer-section" aria-labelledby="answer-title">
+      <h2 id="answer-title">Answer</h2>
+
+      <div id="resting" class="resting">
+        <p class="resting-title">Nothing asked yet</p>
+        <p class="resting-next">Type a question above, or pick one of the four on the side. Answers name the branch
+          and the number of units, never a guess.</p>
+      </div>
+
+      <div id="waiting" class="waiting" hidden>
+        <p>Reading the catalog and the branch stock</p>
+        <div class="waiting-lines"><span></span><span></span><span></span></div>
+      </div>
+
+      <div id="answer-card" class="answer-card" hidden>
+        <p id="answer" class="answer" aria-live="polite" dir="auto"></p>
+        <p id="trace" class="trace" hidden></p>
+      </div>
+
+      <p id="error" class="error" role="alert" hidden></p>
+    </section>
+
+    <p class="privacy-note">Questions are not stored and there is no history. Product details stay with the supplier;
+      HBntory keeps only the SKU and how many units each branch holds.</p>
+  </main>
+
+  <script src="chat.js"></script>
+</body>
+</html>

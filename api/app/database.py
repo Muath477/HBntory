@@ -1,12 +1,11 @@
 import os
 
 from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, Session
 
 DATABASE_URL = os.environ["DATABASE_URL"]
 
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
-DatabaseSession = sessionmaker(bind=engine)
 
 
 class Base(DeclarativeBase):
@@ -14,5 +13,4 @@ class Base(DeclarativeBase):
 
 
 def open_database_session():
-    with DatabaseSession() as session:
-        yield session
+    return Session(engine)
