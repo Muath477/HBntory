@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HBntory - Sign in</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="login.css">
+  <script src="api.js" defer></script>
+  <script src="login.js" defer></script>
+</head>
+<body class="login-layout">
+  <aside class="login-sidebar" aria-label="About HBntory Backoffice">
+    <div>
+      <p class="login-eyebrow">Backoffice</p>
+      <p class="login-brand">HBntory</p>
+      <div class="title-rule" aria-hidden="true"></div>
+      <p class="login-description">
+        Branch inventory for retail staff. Stock lives here; product details stay in the supplier catalog.
+      </p>
+      <dl class="login-roles">
+        <dt><code>admin</code></dt>
+        <dd>Manages users and branches.</dd>
+        <dt><code>common</code></dt>
+        <dd>Adds, removes and checks stock for one branch.</dd>
+      </dl>
+    </div>
+  </aside>
+  <main class="login-main">
+    <section class="login-panel" aria-labelledby="login-title">
+      <h1 id="login-title">Sign in</h1>
+      <p class="login-hint">Your role decides which page opens next.</p>
+      <form id="login-form" class="login-form">
+        <label for="username">Username
+          <input id="username" name="username" autocomplete="username" maxlength="50" required>
+        </label>
+        <label for="password">Password
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button id="login-button" type="submit">Sign in</button>
+        <p id="login-error" class="login-error" role="alert" hidden></p>
+      </form>
+      <p class="login-help">Lost your password? Ask the admin to set a new one.</p>
+    </section>
+  </main>
+</body>
+</html>
