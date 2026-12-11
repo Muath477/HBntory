@@ -7,47 +7,38 @@ from app.shopping_plan import build_shopping_plan
 
 
 def tool_schema(name, description, properties):
-    return {
-        "type": "function",
-        "function": {
-            "name": name,
-            "description": description,
-            "parameters": {
-                "type": "object",
-                "properties": properties,
-                "required": list(properties),
-            },
+    function = {
+        "name": name,
+        "description": description,
+        "parameters": {
+            "type": "object",
+            "properties": properties,
+            "required": list(properties),
         },
     }
+    return {"type": "function", "function": function}
 
 
 PRODUCT_ID = {"type": "string", "description": "Exact catalog SKU, e.g. HB-LAP-1001."}
+SHOPPING_ITEM = {
+    "type": "object",
+    "properties": {
+        "product_id": PRODUCT_ID,
+        "quantity": {"type": "integer", "minimum": 1, "maximum": 1000000},
+    },
+    "required": ["product_id", "quantity"],
+}
 STOCK_TOOL_SCHEMAS = [
     tool_schema(
-        "get_product_stock",
-        "Find branches and available quantities for one product SKU.",
-        {"product_id": PRODUCT_ID},
+        "get_product_stock", "Find branches and available quantities for one SKU.", {"product_id": PRODUCT_ID},
     ),
     tool_schema(
-        "get_branch_stock",
-        "List in-stock SKUs and quantities in the named branch.",
-        {"branch_name": {"type": "string"}},
+        "get_branch_stock", "List in-stock SKUs and quantities in the named branch.", {"branch_name": {"type": "string"}},
     ),
     tool_schema(
         "check_shopping_list",
         "Check which branches can supply all or part of a shopping list.",
-        {"items": {
-            "type": "array",
-            "minItems": 1,
-            "items": {
-                "type": "object",
-                "properties": {
-                    "product_id": PRODUCT_ID,
-                    "quantity": {"type": "integer", "minimum": 1, "maximum": 1000000},
-                },
-                "required": ["product_id", "quantity"],
-            },
-        }},
+        {"items": {"type": "array", "minItems": 1, "items": SHOPPING_ITEM}},
     ),
 ]
 

@@ -19,10 +19,8 @@ def build_shopping_plan(items, stock):
             by_branch[branch["branch_name"]] = allocation
         if not any(remaining.values()):
             break
-    return {
-        "by_branch": by_branch,
-        "remaining": {sku: amount for sku, amount in remaining.items() if amount},
-    }
+    missing = {sku: amount for sku, amount in remaining.items() if amount}
+    return {"by_branch": by_branch, "remaining": missing}
 
 
 def take_available_stock(branch, needed, remaining):

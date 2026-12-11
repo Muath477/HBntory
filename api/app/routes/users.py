@@ -14,10 +14,8 @@ blueprint = Blueprint("users", __name__)
 
 def describe_user(user: User) -> dict:
     return {
-        "id": user.id,
-        "username": user.username,
-        "role": user.role,
-        "branch_id": user.branch_id,
+        "id": user.id, "username": user.username,
+        "role": user.role, "branch_id": user.branch_id,
     }
 
 
@@ -85,10 +83,8 @@ def save_user_changes(session: Session) -> None:
 def list_users():
     with open_database_session() as session:
         require_admin_user(session)
-        users = session.scalars(
-            select(User).where(User.is_deleted.is_(False)).order_by(User.username)
-        )
-        return jsonify([describe_user(user) for user in users])
+        statement = select(User).where(User.is_deleted.is_(False)).order_by(User.username)
+        return jsonify([describe_user(user) for user in session.scalars(statement)])
 
 
 @blueprint.post("/api/users")
