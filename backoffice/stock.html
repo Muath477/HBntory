@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-bar-start">
+      <span class="product-name">HBntory</span>
+      <span class="top-bar-divider"></span>
+      <span class="branch-plaque" id="branch"></span>
+    </div>
+    <div class="top-bar-end">
+      <span class="top-bar-note">Signed in as <strong></strong></span>
+      <button id="logout-button" class="quiet-button" type="button">Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <div>
+      <h1>Stock in <span id="branch-h1"></span></h1>
+      <div class="title-rule"></div>
+      <p class="page-intro">You can only change the stock of your own branch. A quantity never drops below zero,
+        and a SKU must exist in the supplier catalog before it can be added.</p>
+    </div>
+
+    <p id="message" class="message" role="alert"></p>
+
+    <section class="stack">
+      <h2>Stock lines <span id="stock-lines"></span></h2>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">SKU</th>
+              <th scope="col">PRODUCT IN THE CATALOG</th>
+              <th scope="col">UNITS</th>
+              <th scope="col">LEVEL</th>
+            </tr>
+          </thead>
+          <tbody id="stock-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <p class="page-intro">Product names and prices come from the supplier catalog on every load. HBntory stores the SKU and the quantity only.</p>
+
+
+    <div class="panel-row">
+      <form id="move-stock-form" class="panel panel-wide">
+        <h2>Move stock</h2>
+        <p class="field-note">Receiving a delivery adds units. A sale or a transfer removes them.</p>
+        <div class="field-row">
+          <label>SKU <input name="sku" maxlength="50" placeholder="HB-LAP-1002" required></label>
+          <label>Units <input name="units" type="number" min="1" max="1000000" step="1" value="1" required></label>
+        </div>
+        <button id="add-button" type="button" class="main-button">Add to </button>
+        <button id="remove-button" type="button" class="quiet-button">Remove</button>
+        <p class="field-note">Between 1 and 1,000,000 units per move.</p>
+      </form>
+
+      <section id="catalog-panel" class="panel panel-sunk">
+        <h2>Supplier catalog</h2>
+         <p class="panel-note">40 products, 20 per page. Pick one to fill the SKU field.</p>
+        <div id="catalog-list">
+        </div>
+       
+      </section>
+    </div>
+  </main>
+
+  <script src="api.js"></script>
+  <script src="stock.js"></script>
+</body>
+</html>
