@@ -15,3 +15,12 @@ def insert_starter_data():
         insert_admin_user(session)
         insert_starter_stock(session)
         session.commit()
+
+
+def prepare_database():
+    create_tables()
+    insert_starter_data()
+
+
+if __name__ == "__main__":
+    prepare_database()
