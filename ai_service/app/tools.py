@@ -4,11 +4,21 @@ from app.catalog_tools import (
     run_list_products,
 )
 
-TOOL_SCHEMAS = list(CATALOG_TOOL_SCHEMAS)
+from app.inventory_tools import (
+    STOCK_TOOL_SCHEMAS,
+    run_check_shopping_list,
+    run_get_branch_stock,
+    run_get_product_stock,
+)
+
+TOOL_SCHEMAS = [*CATALOG_TOOL_SCHEMAS, *STOCK_TOOL_SCHEMAS]
 
 TOOL_HANDLERS = {
     "list_products": run_list_products,
     "get_product": run_get_product,
+    "get_product_stock": run_get_product_stock,
+    "get_branch_stock": run_get_branch_stock,
+    "check_shopping_list": run_check_shopping_list,
 }
 
 
