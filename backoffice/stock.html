@@ -58,7 +58,7 @@
         <p class="field-note">Receiving a delivery adds units. A sale or a transfer removes them.</p>
         <div class="field-row">
           <label>SKU <input name="sku" maxlength="50" placeholder="HB-LAP-1002" required></label>
-          <label>Units <input name="units" type="number" min="1" max="1000000" step="1" value="1" required></label>
+          <label>Units <input name="units" inputmode="numeric" maxlength="7" value="1" required></label>
         </div>
         <button id="add-button" type="button" class="main-button">Add to </button>
         <button id="remove-button" type="button" class="quiet-button">Remove</button>
