@@ -46,7 +46,7 @@ async function sendStockRequest(method, path, body) {
         showMessage("");
         return reply;
     } catch (error) {
-        showMessage("The service  is not answering. try again in a moment.");
+        showMessage("The service is not answering. Try again in a moment.");
         return null;
     }
 }
@@ -58,7 +58,7 @@ async function loadBranchName() {
     const myBranchId = readLoginSession().branchId;
     const myBranch = branches.find((branch) => branch.id === myBranchId);
     if (myBranch === undefined) {
-        showMessage("Your brnach was not found. ask the admin.");
+        showMessage("Your branch was not found. Ask the admin.");
         return;
     }
     branchPlaque.textContent = myBranch.name;
@@ -121,10 +121,10 @@ async function loadStock() {
     if (stock === null) return;
 
     stockRows.replaceChildren();
-    let totalUnite = 0;
+    let totalUnits = 0;
 
     for (const item of stock) {
-        totalUnite += item.quantity;
+        totalUnits += item.quantity;
 
         const skuCell =
         document.createElement("td");
@@ -152,7 +152,7 @@ async function loadStock() {
             stockRows.append(row);
     }
 
-    stockLines.textContent = `${totalUnite} units across ${stock.length} SKUs`; 
+    stockLines.textContent = `${totalUnits} units across ${stock.length} SKUs`;
 }
 
 async function moveStock(path) {

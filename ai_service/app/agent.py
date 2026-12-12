@@ -51,11 +51,7 @@ def open_model_client():
     if not base_url or not api_key or not model:
         raise AgentError("The language model is not configured.")
 
-    client = OpenAI(
-        base_url=base_url,
-        api_key=api_key,
-        timeout=MODEL_TIMEOUT_SECONDS,
-    )
+    client = OpenAI(base_url=base_url, api_key=api_key, timeout=MODEL_TIMEOUT_SECONDS)
     return client, model
 
 

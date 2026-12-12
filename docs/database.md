@@ -65,7 +65,7 @@ MySQL needs a fixed length on every text column with an index or a unique constr
 
 ## Initialization strategy
 
-When the `api` container starts, `prepare_database_on_startup` in `app/main.py` runs before the first request:
+When the `api` container starts, `python -m app.init_db` runs `prepare_database` from `app/init_db.py` before the server starts:
 
 1. `create_tables` runs SQLAlchemy `create_all` on the models. On an empty database it creates the three tables with every constraint; on an existing one it does nothing. It never changes a table that already exists, so after a model change the team tells the others and starts again from an empty development database.
 2. `insert_starter_data` opens one session, calls the seed functions in order (`insert_starter_branches`, then `insert_admin_user`, then `insert_starter_stock`) and commits once. Each seed function adds rows only when they are missing, so a restart never doubles data or overwrites stock that employees changed. The admin password is stored as a bcrypt hash of `ADMIN_PASSWORD`, never in plain text.
