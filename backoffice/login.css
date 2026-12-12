@@ -1,0 +1,91 @@
+.login-layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(16rem, 30%) minmax(0, 1fr);
+}
+
+.login-sidebar {
+  background: var(--ink);
+  color: var(--paper);
+  padding: clamp(1.75rem, 3.5vw, 3.5rem);
+}
+
+.login-eyebrow {
+  margin: 0;
+  color: #edb778;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.login-brand {
+  margin: 0.25rem 0 0;
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.login-description,
+.login-roles {
+  margin: 1.75rem 0 0;
+  max-width: 30ch;
+  color: #d8d3c9;
+  line-height: 1.6;
+}
+
+.login-roles {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: start;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.login-roles dd { margin: 0; }
+
+.login-roles code {
+  display: inline-block;
+  padding: 0.12rem 0.4rem;
+  background: #edb778;
+  color: var(--ink);
+  border-radius: 3px;
+  font: 500 0.75rem "IBM Plex Mono", monospace;
+}
+
+.login-main {
+  max-width: none;
+  justify-content: center;
+  padding: clamp(2rem, 4.5vw, 5rem);
+}
+
+.login-panel { max-width: 27rem; }
+
+.login-hint,
+.login-help {
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+
+.login-hint { margin: 0.65rem 0 2rem; }
+.login-help { margin: 1.65rem 0 0; font-size: 0.9rem; }
+
+.login-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.login-form input { width: 100%; }
+.login-form button { margin-top: 0.35rem; }
+
+.login-error {
+  margin: 0;
+  color: var(--bad-ink);
+  line-height: 1.5;
+}
+
+@media (max-width: 700px) {
+  .login-layout { grid-template-columns: 1fr; }
+  .login-main { justify-content: flex-start; }
+  .login-description, .login-roles { max-width: none; }
+}
