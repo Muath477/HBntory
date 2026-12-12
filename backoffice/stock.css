@@ -1,0 +1,28 @@
+#catalog-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "sku price"
+    "name pick";
+  align-items: center;
+  gap: 4px 12px;
+  padding: 12px 0;
+  border-block-end: 1px solid var(--hairline);
+}
+
+#catalog-list > div:last-child { border-block-end: none; }
+
+#catalog-list .sku { grid-area: sku; }
+
+#catalog-list .product-name {
+  grid-area: name;
+  color: var(--ink-soft);
+}
+
+#catalog-list .price {
+  grid-area: price;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+#catalog-list button { grid-area: pick; }

@@ -78,7 +78,7 @@ async function loadCatalog() {
     }
 
     catalogList.replaceChildren();
-    for (const product of products.slice(0, 20)) {
+    for (const product of products.slice(0, 20).sort((a, b) => a.sku.localeCompare(b.sku))) {
         const line = document.createElement("div");
 
         const skuText = document.createElement("span");
@@ -86,9 +86,11 @@ async function loadCatalog() {
         skuText.textContent = product.sku;
 
         const nameText = document.createElement("span");
+        nameText.className = "product-name";
         nameText.textContent = product.name;
 
         const priceText = document.createElement("span");
+        priceText.className = "price";
         priceText.textContent = product.unit_price.toFixed(2);
 
         const pickButton = document.createElement("button");
