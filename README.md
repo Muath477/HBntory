@@ -40,9 +40,9 @@ Requirements: Docker with Docker Compose. Python 3.12 only to run tests outside 
 | `SECRET_KEY` | a long random value: `python -c "import secrets; print(secrets.token_hex(32))"` |
 | `ADMIN_PASSWORD` | the password given to the `admin` user when the database is first created, 8 to 72 bytes (letters and digits) |
 | `SERVICE_API_KEY` | a long random value, shared by the api and the AI service |
-| `LLM_BASE_URL` | an OpenAI-compatible endpoint, for example `https://api.openai.com/v1`, or another OpenAI-compatible provider |
-| `LLM_MODEL` | a model that supports tool calling |
-| `LLM_API_KEY` | the provider key (any text for Ollama) |
+| `AI_BASE_URL` | the Gemini OpenAI-compatible endpoint: `https://generativelanguage.googleapis.com/v1beta/openai/` (keep the last `/`) |
+| `AI_MODEL` | a Gemini model that supports tool calling, for example `gemini-4-hydrogen` |
+| `AI_API_KEY` | your Gemini API key from Google AI Studio |
 
 3. Start everything: `docker compose up --build`
 
@@ -61,15 +61,16 @@ Requirements: Docker with Docker Compose. Python 3.12 only to run tests outside 
 
 Logs of one service: `docker compose logs -f api`.
 
-MCP server tests:
+Tests, run outside Docker with Python 3.12:
 
 ```bash
-(cd product_mcp_server && pip install -r requirements.txt && python -m pytest -q)
+(cd api && pip install -r requirements.txt && python -m pytest -q)
+(cd ai_service && pip install -r requirements.txt && python -m pytest -q)
 ```
 
 ## How to initialize the database
 
-Nothing to run by hand. When the `api` container starts, it waits until MySQL is healthy, then `prepare_database_on_startup` creates the tables from the models (`create_tables`, SQLAlchemy `create_all`) and inserts the starter data (`insert_starter_data`, which calls each owner's seed function): the `admin` user with the password from `ADMIN_PASSWORD`, at least two branches, and stock lines with real SKUs. Restarting never doubles the data. `create_all` never changes a table that already exists, so after a change to a model start again from an empty database: `docker compose down -v`, then `docker compose up --build`. Details: [docs/database.md](docs/database.md).
+Nothing to run by hand. When the `api` container starts, it waits until MySQL is healthy, then runs `python -m app.init_db` before the server starts. That command creates the tables from the models (`create_tables`, SQLAlchemy `create_all`) and inserts the starter data (`insert_starter_data`, which calls each owner's seed function): the `admin` user with the password from `ADMIN_PASSWORD`, at least two branches, and stock lines with real SKUs. Restarting never doubles the data. `create_all` never changes a table that already exists, so after a change to a model start again from an empty database: `docker compose down -v`, then `docker compose up --build`. Details: [docs/database.md](docs/database.md).
 
 ## How to access the Backoffice
 

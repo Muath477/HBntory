@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title></title>
+  <title>HBntory - Stock</title>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -17,7 +17,7 @@
       <span class="branch-plaque" id="branch"></span>
     </div>
     <div class="top-bar-end">
-      <span class="top-bar-note">Signed in as <strong></strong></span>
+      <span class="top-bar-note">Branch employee</span>
       <button id="logout-button" class="quiet-button" type="button">Log out</button>
     </div>
   </header>
@@ -58,7 +58,7 @@
         <p class="field-note">Receiving a delivery adds units. A sale or a transfer removes them.</p>
         <div class="field-row">
           <label>SKU <input name="sku" maxlength="50" placeholder="HB-LAP-1002" required></label>
-          <label>Units <input name="units" type="number" min="1" max="1000000" step="1" value="1" required></label>
+          <label>Units <input name="units" inputmode="numeric" maxlength="7" value="1" required></label>
         </div>
         <button id="add-button" type="button" class="main-button">Add to </button>
         <button id="remove-button" type="button" class="quiet-button">Remove</button>
@@ -67,10 +67,8 @@
 
       <section id="catalog-panel" class="panel panel-sunk">
         <h2>Supplier catalog</h2>
-         <p class="panel-note">40 products, 20 per page. Pick one to fill the SKU field.</p>
-        <div id="catalog-list">
-        </div>
-       
+        <p class="panel-note">The first 20 products. Pick one to fill the SKU field.</p>
+        <div id="catalog-list"></div>
       </section>
     </div>
   </main>

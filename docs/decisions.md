@@ -52,16 +52,16 @@ Each record: the option chosen, its main benefit, its main trade-off, and what w
 - Trade-off: a token cannot be withdrawn before it expires, except by soft-deleting the user.
 - Rejected: server sessions with cookies (need CSRF protection and session storage).
 
-## 8. Model provider: any OpenAI-compatible chat endpoint
+## 8. Model provider: Gemini through its OpenAI-compatible endpoint
 
-- Chosen: the AI service calls `{LLM_BASE_URL}/chat/completions` with tool calling, set by `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`.
-- Benefit: works with OpenAI, Groq, OpenRouter, Ollama and other compatible providers without code changes.
-- Trade-off: a provider that does not speak this format cannot be used.
-- Rejected: a provider SDK (ties the service to one vendor).
+- Chosen: the AI service uses the `openai` package against Gemini's OpenAI-compatible endpoint, set by `AI_BASE_URL`, `AI_MODEL` and `AI_API_KEY`, with a 30 second timeout.
+- Benefit: tool calling works with the same chat format, and another compatible provider needs only new values in `.env`.
+- Trade-off: Google marks this endpoint as beta, so a change on their side can break it.
+- Rejected: the native Gemini SDK (a second way of calling the model for the same result).
 
 ## 9. Database user and settings added to the agreed list
 
-- Chosen: the api logs in as a `hbntory` MySQL user with `MYSQL_PASSWORD`, not as root; `MCP_HOST` lets compose open the MCP server to the other containers while a manual run stays on 127.0.0.1; `API_URL`, `LLM_BASE_URL` and `LLM_MODEL` are the names compose passes to the AI service.
+- Chosen: the api logs in as a `hbntory` MySQL user with `MYSQL_PASSWORD`, not as root; `MCP_HOST` lets compose open the MCP server to the other containers while a manual run stays on 127.0.0.1; `API_URL`, `AI_BASE_URL` and `AI_MODEL` are the names compose passes to the AI service.
 - Benefit: the api cannot drop or create databases, and the MCP server is not open on the network during a manual test.
 - Trade-off: five names more than the list agreed in the plan; each teammate adds them to `.env` from `.env.example`.
 - Rejected: building `DATABASE_URL` with the root password.
