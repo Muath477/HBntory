@@ -6,7 +6,7 @@ from app.routes import auth, branches, internal_stock, products, stock, users
 
 BACKOFFICE_ORIGINS = ["http://localhost:8081", "http://127.0.0.1:8081"]
 ERROR_CODE_FOR_STATUS = {400: "bad_request", 401: "unauthorized", 403: "forbidden",
-                         404: "not_found", 503: "catalog_unavailable"}
+                         404: "not_found", 500: "server_error", 503: "catalog_unavailable"}
 
 
 def build_error_response(status_code, message):
@@ -23,8 +23,13 @@ def reply_to_catalog_outage(catalog_error):
     return build_error_response(503, message)
 
 
+def reply_to_server_error(server_error):
+    return build_error_response(500, "Something went wrong on the server. Try again later.")
+
+
 def allow_backoffice_origin(response):
     origin = request.headers.get("Origin")
+    response.headers.add("Vary", "Origin")
     if origin in BACKOFFICE_ORIGINS:
         response.headers["Access-Control-Allow-Origin"] = origin
         response.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type"
@@ -36,6 +41,7 @@ def create_api_app():
     api_app = Flask(__name__)
     api_app.register_error_handler(HTTPException, reply_to_http_error)
     api_app.register_error_handler(CatalogUnavailable, reply_to_catalog_outage)
+    api_app.register_error_handler(Exception, reply_to_server_error)
     api_app.after_request(allow_backoffice_origin)
     for route_file in [auth, users, branches, products, stock, internal_stock]:
         api_app.register_blueprint(route_file.blueprint)
