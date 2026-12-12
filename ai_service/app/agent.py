@@ -1,6 +1,5 @@
 import json
 import os
-import re
 
 from openai import (
     APIConnectionError,
@@ -10,6 +9,7 @@ from openai import (
     RateLimitError,
 )
 
+from app.catalog_fallback import use_catalog_fallback
 from app.shopping_plan import format_shopping_plan
 from app.tools import TOOL_SCHEMAS, run_tool_by_name
 
@@ -18,11 +18,6 @@ MODEL_TIMEOUT_SECONDS = 30
 
 SERVICE_BUSY_MESSAGE = (
     "The AI service is unavailable right now. Please try again in a moment."
-)
-
-SKU_PATTERN = re.compile(
-    r"(?<![A-Z0-9-])HB-[A-Z0-9]+(?:-[A-Z0-9]+)+(?![A-Z0-9-])",
-    re.IGNORECASE,
 )
 
 SYSTEM_PROMPT = (
@@ -72,17 +67,22 @@ def read_model_message(completion):
     if not message.tool_calls:
         return reply
 
-    reply["tool_calls"] = []
-    for call in message.tool_calls:
-        reply["tool_calls"].append({
-            "id": call.id,
-            "type": "function",
-            "function": {
-                "name": call.function.name,
-                "arguments": call.function.arguments,
-            },
-        })
+    reply["tool_calls"] = [copy_tool_call(call) for call in message.tool_calls]
     return reply
+
+
+def copy_tool_call(call):
+    tool_call = {
+        "id": call.id,
+        "type": "function",
+        "function": {
+            "name": call.function.name,
+            "arguments": call.function.arguments,
+        },
+    }
+    if call.model_extra and "extra_content" in call.model_extra:
+        tool_call["extra_content"] = call.model_extra["extra_content"]
+    return tool_call
 
 
 def request_model_message(client, model, messages, allow_tools):
@@ -107,35 +107,6 @@ def run_model_tool_call(function):
             "message": "Tool arguments must be a JSON object.",
         }
     return run_tool_by_name(function["name"], arguments)
-
-
-def catalog_lookup_message(question):
-    skus = {sku.upper() for sku in SKU_PATTERN.findall(question)}
-    if len(skus) != 1:
-        return None
-
-    sku = next(iter(skus))
-    return {
-        "role": "assistant",
-        "content": None,
-        "tool_calls": [
-            {
-                "id": "call_catalog_fallback",
-                "type": "function",
-                "function": {
-                    "name": "get_product",
-                    "arguments": json.dumps({"product_id": sku}),
-                },
-            },
-        ],
-    }
-
-
-def use_catalog_fallback(question, message, calls):
-    lookup = catalog_lookup_message(question)
-    if lookup is None:
-        return message, calls
-    return lookup, lookup["tool_calls"]
 
 
 def run_requested_tools(calls, messages, tool_calls):
